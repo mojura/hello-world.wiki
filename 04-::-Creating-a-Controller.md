@@ -156,6 +156,17 @@ func (c *Controller) Update(entryID string, e Entry) (err error) {
 }
 ```
 
+## Adding `Delete` method
+Implementing a `Delete` method will allow for a service to delete an `Entry` from `dbl.Core`
+
+```go
+// Delete will remove an Entry for a given entryID
+func (c *Controller) Delete(entryID string) (err error) {
+	// Remove Entry from dbl.Core
+	return c.c.Remove(entryID)
+}
+```
+
 ## Adding `Close` method
 Implementing a `Close` func will allow for the `Controller` to be properly closed when a service is shutting down.
 
