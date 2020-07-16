@@ -1,7 +1,7 @@
 # Expanding Entry
 Now that we've established our initial controller foundation, we can start to expand our `Entry` so that we can do something useful!
 
-## Adding fields to `Entry`
+## Adding fields to `Entry` ([502afb6](https://github.com/gdbu/hello-world/commit/502afb64c08fa2bc2bbae8378eb37e80ada7bb56))
 Adding fields to the `Entry` will allow us to store additional information within the `Entry`
 
 ```go
@@ -20,7 +20,7 @@ type Entry struct {
 }
 ```
 
-## Validating new `Entry` fields
+## Validating new `Entry` fields ([eb4bace](https://github.com/gdbu/hello-world/commit/eb4bacebb329e376dd50d12a42e3119fa0bc5a97))
 Our additional fields have been added. Next, we must create our additional validation errors:
 
 ```go
