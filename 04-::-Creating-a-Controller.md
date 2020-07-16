@@ -137,6 +137,25 @@ func (c *Controller) GetByUser(userID string) (entries []*Entry, err error) {
 }
 ```
 
+## Adding `Update` method
+Implementing an `Update` method will allow a service to update `Entries` within `dbl.Core`
+
+```go
+// Update will update the Entry for a given entryID
+func (c *Controller) Update(entryID string, e Entry) (err error) {
+	// Attempt to validate Entry
+	if err = e.Validate(); err != nil {
+		// Entry is not valid, return validation error
+		return
+	}
+
+	// Entry is valid!
+
+	// Insert Entry into dbl.Core and return the results
+	return c.c.Edit(entryID, &e)
+}
+```
+
 ## Adding `Close` method
 Implementing a `Close` func will allow for the `Controller` to be properly closed when a service is shutting down.
 
