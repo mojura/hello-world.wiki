@@ -1,6 +1,6 @@
 # Creating an Entry
 
-## Initial creation
+## Initial creation ([f858322](https://github.com/gdbu/hello-world/commit/f858322429fba933d078f8cb068f3de40c8fc194))
 The first step of entry creation is to declare the initial entry struct within `entry.go`
 
 ```go
@@ -17,7 +17,7 @@ type Entry struct {
 }
 ```
 
-## Adding relationship
+## Adding relationship ([564ffea](https://github.com/gdbu/hello-world/commit/564ffeaee2b8c03cf003a54abd367ffcecba3762))
 Relationships are extremely useful and powerful tools which aid in ensuring quick look-ups. Start by adding the reference field for our entry:
 
 ```go
@@ -43,7 +43,7 @@ func (e *Entry) GetRelationshipIDs() (ids []string) {
 }
 ```
 
-## Clean-up
+## Clean-up ([1bb8676](https://github.com/gdbu/hello-world/commit/1bb8676a47dd5ad3b53fcb77d794396e44e496ac))
 Now that we're utilizing `gdbu/dbl` within our `entry.go` file, we can clean-up the `indirect` warning in our `go.mod`:
 
 ```bash
