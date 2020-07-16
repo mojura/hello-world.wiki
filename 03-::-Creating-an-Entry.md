@@ -50,7 +50,7 @@ Now that we're utilizing `gdbu/dbl` within our `entry.go` file, we can clean-up 
 go mod tidy
 ```
 
-## Adding `Validate` method
+## Adding `Validate` method ([94fa1e8](https://github.com/gdbu/hello-world/commit/94fa1e809aa5ef91d8a38d96f61f68004795991b))
 Having a `Validate` method as a single source of truth for the validity of an `Entry` is a recommended pattern. It provides a universal location to check and ensure an `Entry` has all the required fields. To start - let's add `Hatch1fy/errors` library to our `go mod`, this will make our validation process easier.
 
 ```bash
