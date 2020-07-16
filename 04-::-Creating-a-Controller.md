@@ -50,3 +50,22 @@ func (c *Controller) Close() (err error) {
 	return c.c.Close()
 }
 ```
+
+## Adding `Get` method
+Implementing a `Get` method will allow services utilizing your library to get an `Entry` by `ID`.
+
+```go
+// Get will retrieve an Entry which has the same ID as the provided entryID
+func (c *Controller) Get(entryID string) (entry *Entry, err error) {
+	var e Entry
+	// Attempt to get Entry with the provided ID, pass reference to entry for which values to be applied
+	if err = c.c.Get(entryID, &e); err != nil {
+		// No entry with the provided ID was found, return error
+		return
+	}
+
+	// Assign reference to retrieved Entry
+	entry = &e
+	return
+}
+```
