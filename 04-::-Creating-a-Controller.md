@@ -1,6 +1,6 @@
 # Creating a Controller
 
-## Initial creation
+## Initial creation ([252fbb1](https://github.com/gdbu/hello-world/commit/252fbb158dea4cd3242e6534890818c0e36a7c31))
 The first step of `Controller` creation is to declare the initial `Controller` struct within `controller.go`.
 
 ```go
