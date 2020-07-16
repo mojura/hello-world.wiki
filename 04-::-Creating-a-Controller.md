@@ -38,16 +38,25 @@ func New(dir string) (cc *Controller, err error) {
 }
 ```
 
-## Adding `Close` method
-Implementing a `Close` func will allow for the `Controller` to be properly closed when a service is shutting down.
+## Add `New` method
+Implementing a `New` method allows for a service to insert new `Entries` into a controller.
 
-*Note: It is preferred that this is the last exported method for the `Controller`
+*Note: This method should be the first exported method of the `Controller`*
 
 ```go
-// Close will close the controller and it's underlying dependencies
-func (c *Controller) Close() (err error) {
-	// Since we only have one dependency, we can just call this func directly
-	return c.c.Close()
+// New will insert a new Entry to the back-end
+// Note: ID, CreatedAt, UpdatedAt will all be auto-set by dbl.Core
+func (c *Controller) New(e Entry) (createdID string, err error) {
+	// Attempt to validate Entry
+	if err = e.Validate(); err != nil {
+		// Entry is not valid, return validation error
+		return
+	}
+
+	// Entry is valid!
+
+	// Insert Entry into dbl.Core and return the results
+	return c.c.New(&e)
 }
 ```
 
@@ -128,24 +137,15 @@ func (c *Controller) GetByUser(userID string) (entries []*Entry, err error) {
 }
 ```
 
-## Add `New` method
-Implementing a `New` method allows for a service to insert new `Entries` into a controller.
+## Adding `Close` method
+Implementing a `Close` func will allow for the `Controller` to be properly closed when a service is shutting down.
 
-*Note: This method should be the first exported method of the `Controller`*
+*Note: It is preferred that this is the last exported method for the `Controller`
 
 ```go
-// New will insert a new Entry to the back-end
-// Note: ID, CreatedAt, UpdatedAt will all be auto-set by dbl.Core
-func (c *Controller) New(e Entry) (createdID string, err error) {
-	// Attempt to validate Entry
-	if err = e.Validate(); err != nil {
-		// Entry is not valid, return validation error
-		return
-	}
-
-	// Entry is valid!
-
-	// Insert Entry into dbl.Core and return the results
-	return c.c.New(&e)
+// Close will close the controller and it's underlying dependencies
+func (c *Controller) Close() (err error) {
+	// Since we only have one dependency, we can just call this func directly
+	return c.c.Close()
 }
 ```
