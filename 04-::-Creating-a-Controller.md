@@ -38,7 +38,7 @@ func New(dir string) (cc *Controller, err error) {
 }
 ```
 
-## Adding `Close` func
+## Adding `Close` method
 Implementing a `Close` func will allow for the `Controller` to be properly closed when a service is shutting down.
 
 *Note: It is preferred that this is the last exported method for the `Controller`
