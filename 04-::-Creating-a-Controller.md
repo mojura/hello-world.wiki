@@ -131,6 +131,8 @@ func (c *Controller) GetByUser(userID string) (entries []*Entry, err error) {
 ## Add `New` method
 Implementing a `New` method allows for a service to insert new `Entries` into a controller.
 
+*Note: This method should be the first exported method of the `Controller`*
+
 ```go
 // New will insert a new Entry to the back-end
 // Note: ID, CreatedAt, UpdatedAt will all be auto-set by dbl.Core
