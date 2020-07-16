@@ -15,7 +15,7 @@ type Controller struct {
 }
 ```
 
-## Adding `New` func
+## Adding `New` func ([efc95a6](https://github.com/gdbu/hello-world/commit/efc95a65da458d040be7f6203d169d4ac0d7aac7))
 Implementing a `New` func will allow for services using your control to properly initialize the `Controller`.
 
 *Note: It is preferred that this is placed immediately above the `Controller` struct declaration*
@@ -38,7 +38,7 @@ func New(dir string) (cc *Controller, err error) {
 }
 ```
 
-## Add `New` method
+## Add `New` method ([9b2890e](https://github.com/gdbu/hello-world/commit/9b2890eeaf20bf222f7ce1bfaa35e66c7f0d0340))
 Implementing a `New` method allows for a service to insert new `Entries` into a controller.
 
 *Note: This method should be the first exported method of the `Controller`*
@@ -60,7 +60,7 @@ func (c *Controller) New(e Entry) (createdID string, err error) {
 }
 ```
 
-## Adding `Get` method
+## Adding `Get` method ([200b795](https://github.com/gdbu/hello-world/commit/200b795dc6d2fac0f3c4d868f522a150bfbb6447))
 Implementing a `Get` method will allow services utilizing your library to get an `Entry` by `ID`.
 
 ```go
@@ -79,7 +79,7 @@ func (c *Controller) Get(entryID string) (entry *Entry, err error) {
 }
 ```
 
-## Adding `GetByUser` method
+## Adding `GetByUser` method ([de7da48](https://github.com/gdbu/hello-world/commit/de7da482db8d9cc6324287eaa6f34baadf7921fa))
 Implementing a `GetByUser` method will allow services utilizing your library to get all `Entries` related to a `User ID`. First, a relationship key must be declared:
 
 ```go
@@ -137,7 +137,7 @@ func (c *Controller) GetByUser(userID string) (entries []*Entry, err error) {
 }
 ```
 
-## Adding `ForEach` method
+## Adding `ForEach` method ([3779d68](https://github.com/gdbu/hello-world/commit/3779d687740ba12ad4a74145cd4b53a424b3e579))
 Implementing a `ForEach` method will allow a service to iterate through all `Entries` within `dbl.Core`
 
 ```go
@@ -163,7 +163,7 @@ func (c *Controller) ForEach(fn func(*Entry) error) (err error) {
 }
 ```
 
-## Adding `ForEachByUser` method
+## Adding `ForEachByUser` method ([cd07276](https://github.com/gdbu/hello-world/commit/cd07276abc2154f4bf7a9aa2f34db00df9ab4601))
 Implementing a `ForEachByUser` method will allow a service to iterate through all `Entries` related to a given `User` within `dbl.Core`
 
 ```go
@@ -189,7 +189,7 @@ func (c *Controller) ForEachByUser(userID string, fn func(*Entry) error) (err er
 }
 ```
 
-## Adding `Update` method
+## Adding `Update` method ([4af30b2](https://github.com/gdbu/hello-world/commit/4af30b2766612515ce152fa80ff2ad52069f1f4b))
 Implementing an `Update` method will allow a service to update `Entries` within `dbl.Core`
 
 ```go
@@ -208,7 +208,7 @@ func (c *Controller) Update(entryID string, e Entry) (err error) {
 }
 ```
 
-## Adding `Delete` method
+## Adding `Delete` method ([3779d68](https://github.com/gdbu/hello-world/commit/3779d687740ba12ad4a74145cd4b53a424b3e579#diff-e30be89bfd41a0c219178028b9971a32R125))
 Implementing a `Delete` method will allow for a service to delete an `Entry` from `dbl.Core`
 
 ```go
@@ -219,7 +219,7 @@ func (c *Controller) Delete(entryID string) (err error) {
 }
 ```
 
-## Adding `Close` method
+## Adding `Close` method ([9ed8e2c](https://github.com/gdbu/hello-world/commit/9ed8e2c455c8bf50d40f457c7123c6c9603b0e42))
 Implementing a `Close` func will allow for the `Controller` to be properly closed when a service is shutting down.
 
 *Note: It is preferred that this is the last exported method for the `Controller`
