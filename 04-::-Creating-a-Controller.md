@@ -1,7 +1,7 @@
 # Creating a Controller
 
 ## Initial creation
-The first step of `Controller` creation is to declare the initial `Controller` struct within `controller.go`
+The first step of `Controller` creation is to declare the initial `Controller` struct within `controller.go`.
 
 ```go
 package helloworld
@@ -16,7 +16,9 @@ type Controller struct {
 ```
 
 ## Adding `New` func
-Implementing a `New` func will allow for services using your control to properly initialize the `Controller`
+Implementing a `New` func will allow for services using your control to properly initialize the `Controller`.
+
+*Note: It is preferred that this is placed immediately above the `Controller` struct declaration*
 
 ```go
 // New will return a new instance of the Controller
