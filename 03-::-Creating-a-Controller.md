@@ -79,7 +79,7 @@ func (c *Controller) Get(entryID string) (entry *Entry, err error) {
 }
 ```
 
-## Adding `GetByUser` method ([de7da48](https://github.com/gdbu/hello-world/commit/de7da482db8d9cc6324287eaa6f34baadf7921fa))
+## Adding `GetByUser` method ([fd87936](https://github.com/gdbu/hello-world/commit/fd87936fb44f203a6054fdeb1ff22c4310f508dc))
 Implementing a `GetByUser` method will allow services utilizing your library to get all `Entries` related to a `User ID`. First, a relationship key must be declared:
 
 ```go
@@ -136,7 +136,7 @@ func (c *Controller) GetByUser(userID string) (entries []*Entry, err error) {
 }
 ```
 
-## Adding `ForEach` method ([3779d68](https://github.com/gdbu/hello-world/commit/3779d687740ba12ad4a74145cd4b53a424b3e579))
+## Adding `ForEach` method ([3779d68](https://github.com/gdbu/hello-world/commit/3779d687740ba12ad4a74145cd4b53a424b3e579),[454900b](https://github.com/gdbu/hello-world/commit/454900b3574802eb03bdcf758ce8f981d8d5ec9e))
 Implementing a `ForEach` method will allow a service to iterate through all `Entries` within `dbl.Core`
 
 ```go
@@ -162,7 +162,7 @@ func (c *Controller) ForEach(fn func(*Entry) error) (err error) {
 }
 ```
 
-## Adding `ForEachByUser` method ([cd07276](https://github.com/gdbu/hello-world/commit/cd07276abc2154f4bf7a9aa2f34db00df9ab4601))
+## Adding `ForEachByUser` method ([cd07276](https://github.com/gdbu/hello-world/commit/cd07276abc2154f4bf7a9aa2f34db00df9ab4601),[e5035c5](https://github.com/gdbu/hello-world/commit/e5035c5083e545876e7d15b7ac55bf1bd4ce87b5))
 Implementing a `ForEachByUser` method will allow a service to iterate through all `Entries` related to a given `User` within `dbl.Core`
 
 ```go
