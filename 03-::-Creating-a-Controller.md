@@ -122,12 +122,11 @@ Now that our relationships have been declared and applied, we can write our `Get
 ```go
 // GetByUser will retrieve all Entries related to the provided userID by way of the Users relationship
 func (c *Controller) GetByUser(userID string) (entries []*Entry, err error) {
-	var e Entry
 	// Attempt to get the Entries related to the userID, passing the:
 	//	- Relationship type (Users)
 	//	- Relationship ID (userID)
 	//	- Entries slice to be appended to
-	if err = c.c.GetByRelationship(relationshipUsers, userID, &e); err != nil {
+	if err = c.c.GetByRelationship(relationshipUsers, userID, &entries); err != nil {
 		// No entry with the provided ID was found, return error
 		// Note: Utilizing this err/return pattern will yield in less mistakes if/when logic is expanded below
 		return
@@ -145,7 +144,7 @@ Implementing a `ForEach` method will allow a service to iterate through all `Ent
 // Note: The error constant dbl.Break can returned by the iterating func to end the iteration early
 func (c *Controller) ForEach(fn func(*Entry) error) (err error) {
 	// Iterate through all entries
-	c.c.ForEach(func(key string, val dbl.Value) (err error) {
+	err = c.c.ForEach(func(key string, val dbl.Value) (err error) {
 		// Attempt to assert the value as an *Entry
 		e, ok := val.(*Entry)
 		// Ensure assertion was successful
@@ -171,7 +170,7 @@ Implementing a `ForEachByUser` method will allow a service to iterate through al
 // Note: The error constant dbl.Break can returned by the iterating func to end the iteration early
 func (c *Controller) ForEachByUser(userID string, fn func(*Entry) error) (err error) {
 	// Iterate through all entries
-	c.c.ForEachRelationship(relationshipUsers, userID, func(key string, val dbl.Value) (err error) {
+	err = c.c.ForEachRelationship(relationshipUsers, userID, func(key string, val dbl.Value) (err error) {
 		// Attempt to assert the value as an *Entry
 		e, ok := val.(*Entry)
 		// Ensure assertion was successful
