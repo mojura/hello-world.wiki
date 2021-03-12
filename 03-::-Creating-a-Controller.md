@@ -1,21 +1,21 @@
 # Creating a Controller
 
-## Initial creation ([252fbb1](https://github.com/gdbu/hello-world/commit/252fbb158dea4cd3242e6534890818c0e36a7c31))
+## Initial creation
 The first step of `Controller` creation is to declare the initial `Controller` struct within `controller.go`.
 
 ```go
 package helloworld
 
-import "github.com/gdbu/dbl"
+import "github.com/mojura/mojura"
 
 // Controller represents a management layer to facilitate the retrieval and modification of Entries
 type Controller struct {
-	// Core will manage the data layer and will utilize the underlying back-end
-	c *dbl.Core
+	// Mojura will manage the data layer and will utilize the underlying back-end
+	m *mojura.Mojura
 }
 ```
 
-## Adding `New` func ([efc95a6](https://github.com/gdbu/hello-world/commit/efc95a65da458d040be7f6203d169d4ac0d7aac7))
+## Adding `New` func
 Implementing a `New` func will allow for services using your control to properly initialize the `Controller`.
 
 *Note: It is preferred that this is placed immediately above the `Controller` struct declaration*
@@ -24,11 +24,11 @@ Implementing a `New` func will allow for services using your control to properly
 // New will return a new instance of the Controller
 func New(dir string) (cc *Controller, err error) {
 	var c Controller
-	// Initialize a new instance of dbl.Core, we pass it the following values:
+	// Initialize a new instance of mojura.Mojura, we pass it the following values:
 	//	- Name of the controller (Must be unique, used to create the database files)
 	//	- Directory location to persist data
 	//	- Example Entry value (Used to populate reflected values)
-	if c.c, err = dbl.New("helloWorld", dir, &Entry{}); err != nil {
+	if c.n, err = mojura.New("helloWorld", dir, &Entry{}); err != nil {
 		return
 	}
 
@@ -38,14 +38,14 @@ func New(dir string) (cc *Controller, err error) {
 }
 ```
 
-## Add `New` method ([9b2890e](https://github.com/gdbu/hello-world/commit/9b2890eeaf20bf222f7ce1bfaa35e66c7f0d0340))
+## Add `New` method
 Implementing a `New` method allows for a service to insert new `Entries` into a controller.
 
 *Note: This method should be the first exported method of the `Controller`*
 
 ```go
 // New will insert a new Entry to the back-end
-// Note: ID, CreatedAt, UpdatedAt will all be auto-set by dbl.Core
+// Note: ID, CreatedAt, UpdatedAt will all be auto-set by mojura.Mojura
 func (c *Controller) New(e Entry) (createdID string, err error) {
 	// Attempt to validate Entry
 	if err = e.Validate(); err != nil {
@@ -55,8 +55,8 @@ func (c *Controller) New(e Entry) (createdID string, err error) {
 
 	// Entry is valid!
 
-	// Insert Entry into dbl.Core and return the results
-	return c.c.New(&e)
+	// Insert Entry into mojura.Mojura and return the results
+	return c.m.New(&e)
 }
 ```
 
@@ -68,7 +68,7 @@ Implementing a `Get` method will allow services utilizing your library to get an
 func (c *Controller) Get(entryID string) (entry *Entry, err error) {
 	var e Entry
 	// Attempt to get Entry with the provided ID, pass reference to entry for which values to be applied
-	if err = c.c.Get(entryID, &e); err != nil {
+	if err = c.m.Get(entryID, &e); err != nil {
 		// No entry with the provided ID was found, return error
 		return
 	}
@@ -96,18 +96,18 @@ var relationships = []string{
 }
 ```
 
-We must now update our initialization of `dbl.Core` to include the relationships:
+We must now update our initialization of `mojura.Mojura` to include the relationships:
 
 ```go
 // New will return a new instance of the Controller
 func New(dir string) (cc *Controller, err error) {
 	var c Controller
-	// Initialize a new instance of dbl.Core, we pass it the following values:
+	// Initialize a new instance of mojura.Mojura, we pass it the following values:
 	//	- Name of the controller (Must be unique, used to create the database files)
 	//	- Directory location to persist data
 	//	- Example Entry value (Used to populate reflected values)
 	//	- Appended list of relationship keys
-	if c.c, err = dbl.New("helloWorld", dir, &Entry{}, relationships...); err != nil {
+	if c.m, err = mojura.New("helloWorld", dir, &Entry{}, relationships...); err != nil {
 		return
 	}
 
@@ -126,7 +126,7 @@ func (c *Controller) GetByUser(userID string) (entries []*Entry, err error) {
 	//	- Relationship type (Users)
 	//	- Relationship ID (userID)
 	//	- Entries slice to be appended to
-	if err = c.c.GetByRelationship(relationshipUsers, userID, &entries); err != nil {
+	if err = c.m.GetByRelationship(relationshipUsers, userID, &entries); err != nil {
 		// No entry with the provided ID was found, return error
 		// Note: Utilizing this err/return pattern will yield in less mistakes if/when logic is expanded below
 		return
@@ -137,14 +137,14 @@ func (c *Controller) GetByUser(userID string) (entries []*Entry, err error) {
 ```
 
 ## Adding `ForEach` method ([3779d68](https://github.com/gdbu/hello-world/commit/3779d687740ba12ad4a74145cd4b53a424b3e579),[454900b](https://github.com/gdbu/hello-world/commit/454900b3574802eb03bdcf758ce8f981d8d5ec9e))
-Implementing a `ForEach` method will allow a service to iterate through all `Entries` within `dbl.Core`
+Implementing a `ForEach` method will allow a service to iterate through all `Entries` within `mojura.Mojura`
 
 ```go
 // ForEach will iterate through all Entries
-// Note: The error constant dbl.Break can returned by the iterating func to end the iteration early
+// Note: The error constant mojura.Break can returned by the iterating func to end the iteration early
 func (c *Controller) ForEach(fn func(*Entry) error) (err error) {
 	// Iterate through all entries
-	err = c.c.ForEach(func(key string, val dbl.Value) (err error) {
+	err = c.m.ForEach(func(key string, val mojura.Value) (err error) {
 		// Attempt to assert the value as an *Entry
 		e, ok := val.(*Entry)
 		// Ensure assertion was successful
@@ -163,14 +163,14 @@ func (c *Controller) ForEach(fn func(*Entry) error) (err error) {
 ```
 
 ## Adding `ForEachByUser` method ([cd07276](https://github.com/gdbu/hello-world/commit/cd07276abc2154f4bf7a9aa2f34db00df9ab4601),[e5035c5](https://github.com/gdbu/hello-world/commit/e5035c5083e545876e7d15b7ac55bf1bd4ce87b5))
-Implementing a `ForEachByUser` method will allow a service to iterate through all `Entries` related to a given `User` within `dbl.Core`
+Implementing a `ForEachByUser` method will allow a service to iterate through all `Entries` related to a given `User` within `mojura.Mojura`
 
 ```go
 // ForEachByUser will iterate through all Entries for a provided userID
-// Note: The error constant dbl.Break can returned by the iterating func to end the iteration early
+// Note: The error constant mojura.Break can returned by the iterating func to end the iteration early
 func (c *Controller) ForEachByUser(userID string, fn func(*Entry) error) (err error) {
 	// Iterate through all entries
-	err = c.c.ForEachRelationship(relationshipUsers, userID, func(key string, val dbl.Value) (err error) {
+	err = c.m.ForEachRelationship(relationshipUsers, userID, func(key string, val mojura.Value) (err error) {
 		// Attempt to assert the value as an *Entry
 		e, ok := val.(*Entry)
 		// Ensure assertion was successful
@@ -189,7 +189,7 @@ func (c *Controller) ForEachByUser(userID string, fn func(*Entry) error) (err er
 ```
 
 ## Adding `Update` method ([4af30b2](https://github.com/gdbu/hello-world/commit/4af30b2766612515ce152fa80ff2ad52069f1f4b))
-Implementing an `Update` method will allow a service to update `Entries` within `dbl.Core`
+Implementing an `Update` method will allow a service to update `Entries` within `mojura.Mojura`
 
 ```go
 // Update will update the Entry for a given entryID
@@ -202,19 +202,19 @@ func (c *Controller) Update(entryID string, e Entry) (err error) {
 
 	// Entry is valid!
 
-	// Insert Entry into dbl.Core and return the results
-	return c.c.Edit(entryID, &e)
+	// Insert Entry into mojura.Mojura and return the results
+	return c.m.Edit(entryID, &e)
 }
 ```
 
 ## Adding `Delete` method ([3779d68](https://github.com/gdbu/hello-world/commit/3779d687740ba12ad4a74145cd4b53a424b3e579#diff-e30be89bfd41a0c219178028b9971a32R125))
-Implementing a `Delete` method will allow for a service to delete an `Entry` from `dbl.Core`
+Implementing a `Delete` method will allow for a service to delete an `Entry` from `mojura.Mojura`
 
 ```go
 // Delete will remove an Entry for a given entryID
 func (c *Controller) Delete(entryID string) (err error) {
-	// Remove Entry from dbl.Core
-	return c.c.Remove(entryID)
+	// Remove Entry from mojura.Mojura
+	return c.m.Remove(entryID)
 }
 ```
 
@@ -227,6 +227,6 @@ Implementing a `Close` func will allow for the `Controller` to be properly close
 // Close will close the controller and it's underlying dependencies
 func (c *Controller) Close() (err error) {
 	// Since we only have one dependency, we can just call this func directly
-	return c.c.Close()
+	return c.m.Close()
 }
 ```
