@@ -1,30 +1,30 @@
 # Creating an Entry
 
-## Initial creation ([f858322](https://github.com/gdbu/hello-world/commit/f858322429fba933d078f8cb068f3de40c8fc194))
+## Initial creation
 The first step of entry creation is to declare the initial entry struct within `entry.go`
 
 ```go
 package helloworld
 
 import (
-	"github.com/gdbu/dbl"
+	"github.com/mojura/mojura"
 )
 
 // Entry represents a stored entry within the Controller
 type Entry struct {
-	// Include dbl.Entry to auto-populate fields/methods needed to match the
-	dbl.Entry
+	// Include mojura.Entry to auto-populate fields/methods needed to match the
+	mojura.Entry
 }
 ```
 
-## Adding relationship ([564ffea](https://github.com/gdbu/hello-world/commit/564ffeaee2b8c03cf003a54abd367ffcecba3762))
+## Adding relationship
 Relationships are extremely useful and powerful tools which aid in ensuring quick look-ups. Start by adding the reference field for our entry:
 
 ```go
 // Entry represents a stored entry within the Controller
 type Entry struct {
-	// Include dbl.Entry to auto-populate fields/methods needed to match the
-	dbl.Entry
+	// Include mojura.Entry to auto-populate fields/methods needed to match the
+	mojura.Entry
 
 	// UserID which Entry is related to, used a relational referenced
 	UserID string `json:"userID"`
@@ -37,20 +37,20 @@ Now that our field is added, we need to implement the `GetRelationshipIDs` metho
 func (e *Entry) GetRelationshipIDs() (ids []string) {
 	// UserID is our only relationship at the moment. Any number of relationships can
 	// be set for entries. Just know that each added relationship is an extra reference
-	// to be managed by DBL and stored by the underlying back-end.
+	// to be managed by Mojura and stored by the underlying back-end.
 	ids = append(ids, e.UserID)
 	return
 }
 ```
 
-## Clean-up ([1bb8676](https://github.com/gdbu/hello-world/commit/1bb8676a47dd5ad3b53fcb77d794396e44e496ac))
-Now that we're utilizing `gdbu/dbl` within our `entry.go` file, we can clean-up the `indirect` warning in our `go.mod`:
+## Clean-up
+Now that we're utilizing `mojura/mojura` within our `entry.go` file, we can clean-up the `indirect` warning in our `go.mod`:
 
 ```bash
 go mod tidy
 ```
 
-## Adding `Validate` method ([94fa1e8](https://github.com/gdbu/hello-world/commit/94fa1e809aa5ef91d8a38d96f61f68004795991b))
+## Adding `Validate` method
 Having a `Validate` method as a single source of truth for the validity of an `Entry` is a recommended pattern. It provides a universal location to check and ensure an `Entry` has all the required fields. To start - let's add `Hatch1fy/errors` library to our `go mod`, this will make our validation process easier.
 
 ```bash
