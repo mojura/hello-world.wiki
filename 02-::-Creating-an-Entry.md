@@ -34,11 +34,11 @@ type Entry struct {
 Now that our field is added, we need to implement the `GetRelationshipIDs` method:
 ```go
 // GetRelationshipIDs will return the relationship IDs associated with the Entry
-func (e *Entry) GetRelationshipIDs() (ids []string) {
+func (e *Entry) GetRelationships() (r mojura.Relationships) {
 	// UserID is our only relationship at the moment. Any number of relationships can
 	// be set for entries. Just know that each added relationship is an extra reference
 	// to be managed by Mojura and stored by the underlying back-end.
-	ids = append(ids, e.UserID)
+	r.Append(e.UserID)
 	return
 }
 ```
