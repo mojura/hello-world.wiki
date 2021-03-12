@@ -51,16 +51,16 @@ go mod tidy
 ```
 
 ## Adding `Validate` method
-Having a `Validate` method as a single source of truth for the validity of an `Entry` is a recommended pattern. It provides a universal location to check and ensure an `Entry` has all the required fields. To start - let's add `Hatch1fy/errors` library to our `go mod`, this will make our validation process easier.
+Having a `Validate` method as a single source of truth for the validity of an `Entry` is a recommended pattern. It provides a universal location to check and ensure an `Entry` has all the required fields. To start - let's add `hatchify/errors` library to our `go mod`, this will make our validation process easier.
 
 ```bash
-% go get github.com/Hatch1fy/errors
+% go get github.com/hatchify/errors
 # Output:
 % go mod tidy
 # Output:
 ```
 
-Now that we have included `Hatch1fy/errors` we can utilize it to create our first validation error. Let's declare our errors const block directly above our `Entry` struct declaration:
+Now that we have included `hatchify/errors` we can utilize it to create our first validation error. Let's declare our errors const block directly above our `Entry` struct declaration:
 
 ```go
 const (
