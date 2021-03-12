@@ -60,7 +60,7 @@ func (c *Controller) New(e Entry) (createdID string, err error) {
 }
 ```
 
-## Adding `Get` method ([200b795](https://github.com/gdbu/hello-world/commit/200b795dc6d2fac0f3c4d868f522a150bfbb6447))
+## Adding `Get` method
 Implementing a `Get` method will allow services utilizing your library to get an `Entry` by `ID`.
 
 ```go
@@ -79,7 +79,7 @@ func (c *Controller) Get(entryID string) (entry *Entry, err error) {
 }
 ```
 
-## Adding `GetByUser` method ([fd87936](https://github.com/gdbu/hello-world/commit/fd87936fb44f203a6054fdeb1ff22c4310f508dc))
+## Adding `GetByUser` method
 Implementing a `GetByUser` method will allow services utilizing your library to get all `Entries` related to a `User ID`. First, a relationship key must be declared:
 
 ```go
@@ -122,11 +122,12 @@ Now that our relationships have been declared and applied, we can write our `Get
 ```go
 // GetByUser will retrieve all Entries related to the provided userID by way of the Users relationship
 func (c *Controller) GetByUser(userID string) (entries []*Entry, err error) {
-	// Attempt to get the Entries related to the userID, passing the:
-	//	- Relationship type (Users)
-	//	- Relationship ID (userID)
-	//	- Entries slice to be appended to
-	if err = c.m.GetByRelationship(relationshipUsers, userID, &entries); err != nil {
+	// Create user relationship match filter for provided user ID
+	ownedByUser := filters.Match(relationshipUsers, userID)
+	// Initialize opts with the user filter
+	opts := mojura.NewFilteringOpts(ownedByUser)
+	// Get all matching entries
+	if _, err = c.c.GetFiltered(&entries, opts); err != nil {
 		// No entry with the provided ID was found, return error
 		// Note: Utilizing this err/return pattern will yield in less mistakes if/when logic is expanded below
 		return
@@ -136,15 +137,15 @@ func (c *Controller) GetByUser(userID string) (entries []*Entry, err error) {
 }
 ```
 
-## Adding `ForEach` method ([3779d68](https://github.com/gdbu/hello-world/commit/3779d687740ba12ad4a74145cd4b53a424b3e579),[454900b](https://github.com/gdbu/hello-world/commit/454900b3574802eb03bdcf758ce8f981d8d5ec9e))
+## Adding `ForEach` method
 Implementing a `ForEach` method will allow a service to iterate through all `Entries` within `mojura.Mojura`
 
 ```go
-// ForEach will iterate through all Entries
+// ForEach without any filters will iterate through all Entries
 // Note: The error constant mojura.Break can returned by the iterating func to end the iteration early
 func (c *Controller) ForEach(fn func(*Entry) error) (err error) {
 	// Iterate through all entries
-	err = c.m.ForEach(func(key string, val mojura.Value) (err error) {
+	err = c.c.ForEach(func(key string, val mojura.Value) (err error) {
 		// Attempt to assert the value as an *Entry
 		e, ok := val.(*Entry)
 		// Ensure assertion was successful
@@ -156,21 +157,26 @@ func (c *Controller) ForEach(fn func(*Entry) error) (err error) {
 
 		// Pass iterating Entry to iterating function
 		return fn(e)
-	})
+	}, nil)
 
 	return
 }
 ```
 
-## Adding `ForEachByUser` method ([cd07276](https://github.com/gdbu/hello-world/commit/cd07276abc2154f4bf7a9aa2f34db00df9ab4601),[e5035c5](https://github.com/gdbu/hello-world/commit/e5035c5083e545876e7d15b7ac55bf1bd4ce87b5))
+## Adding `ForEachByUser` method
 Implementing a `ForEachByUser` method will allow a service to iterate through all `Entries` related to a given `User` within `mojura.Mojura`
 
 ```go
 // ForEachByUser will iterate through all Entries for a provided userID
 // Note: The error constant mojura.Break can returned by the iterating func to end the iteration early
 func (c *Controller) ForEachByUser(userID string, fn func(*Entry) error) (err error) {
+	// Create user relationship match filter for provided user ID
+	ownedByUser := filters.Match(relationshipUsers, userID)
+	// Initialize opts with the user filter
+	opts := mojura.NewIteratingOpts(ownedByUser)
+
 	// Iterate through all entries
-	err = c.m.ForEachRelationship(relationshipUsers, userID, func(key string, val mojura.Value) (err error) {
+	err = c.c.ForEach(func(key string, val mojura.Value) (err error) {
 		// Attempt to assert the value as an *Entry
 		e, ok := val.(*Entry)
 		// Ensure assertion was successful
@@ -182,13 +188,13 @@ func (c *Controller) ForEachByUser(userID string, fn func(*Entry) error) (err er
 
 		// Pass iterating Entry to iterating function
 		return fn(e)
-	})
+	}, opts)
 
 	return
 }
 ```
 
-## Adding `Update` method ([4af30b2](https://github.com/gdbu/hello-world/commit/4af30b2766612515ce152fa80ff2ad52069f1f4b))
+## Adding `Update` method
 Implementing an `Update` method will allow a service to update `Entries` within `mojura.Mojura`
 
 ```go
@@ -207,7 +213,7 @@ func (c *Controller) Update(entryID string, e Entry) (err error) {
 }
 ```
 
-## Adding `Delete` method ([3779d68](https://github.com/gdbu/hello-world/commit/3779d687740ba12ad4a74145cd4b53a424b3e579#diff-e30be89bfd41a0c219178028b9971a32R125))
+## Adding `Delete` method
 Implementing a `Delete` method will allow for a service to delete an `Entry` from `mojura.Mojura`
 
 ```go
@@ -218,7 +224,7 @@ func (c *Controller) Delete(entryID string) (err error) {
 }
 ```
 
-## Adding `Close` method ([9ed8e2c](https://github.com/gdbu/hello-world/commit/9ed8e2c455c8bf50d40f457c7123c6c9603b0e42))
+## Adding `Close` method
 Implementing a `Close` func will allow for the `Controller` to be properly closed when a service is shutting down.
 
 *Note: It is preferred that this is the last exported method for the `Controller`
