@@ -17,7 +17,7 @@ type Entry struct {
 }
 ```
 
-## Adding relationship
+## Adding relationships
 Relationships are extremely useful and powerful tools which aid in ensuring quick look-ups. Start by adding the reference field for our entry:
 
 ```go
