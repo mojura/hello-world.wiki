@@ -51,38 +51,29 @@ go mod tidy
 ```
 
 ## Adding `Validate` method
-Having a `Validate` method as a single source of truth for the validity of an `Entry` is a recommended pattern. It provides a universal location to check and ensure an `Entry` has all the required fields. To start - let's add `hatchify/errors` library to our `go mod`, this will make our validation process easier.
+Having a `Validate` method as a single source of truth for the validity of an `Entry` is a recommended pattern. It provides a universal location to check and ensure an `Entry` has all the required fields.
 
-```bash
-% go get github.com/hatchify/errors
-# Output:
-% go mod tidy
-# Output:
-```
 
-Now that we have included `hatchify/errors` we can utilize it to create our first validation error. Let's declare our errors const block directly above our `Entry` struct declaration:
+In order to validate, we should create our first validation error. Let's declare our errors variable block directly above our `Entry` struct declaration:
 
 ```go
-const (
+var (
 	// ErrEmptyUserID is returned when the User ID for an Entry is empty
-	ErrEmptyUserID = errors.Error("invalid user ID, cannot be empty")
+	ErrEmptyUserID = errors.New("invalid user ID, cannot be empty")
 )
 ```
 
-All the ancillary steps have been complete, now we can implement our `Validate` method:
+All the ancillary steps have been completed, now we can implement our `Validate` method:
 
 ```go
 // Validate will ensure an Entry is valid
 func (e *Entry) Validate() (err error) {
-	// An error list allows us to collect all the errors and return them as a group
-	var errs errors.ErrorList
 	// Check to see if User ID is set
 	if len(e.UserID) == 0 {
 		// User ID is empty, append ErrEmptyUserID
-		errs.Push(ErrEmptyUserID)
+		return ErrEmptyUserID
 	}
 
-	// Note: If error list is empty, a nil value is returned
-	return errs.Err()
+	return nil
 }
 ```
