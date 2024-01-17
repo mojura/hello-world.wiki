@@ -7,8 +7,8 @@ Adding fields to the `Entry` will allow us to store additional information withi
 ```go
 // Entry represents a stored entry within the Controller
 type Entry struct {
-	// Include dbl.Entry to auto-populate fields/methods needed to match the
-	dbl.Entry
+	// Include mojura.Entry to auto-populate fields/methods needed to match the
+	mojura.Entry
 
 	// UserID which Entry is related to, used a relational referenced
 	UserID string `json:"userID"`
@@ -24,41 +24,37 @@ type Entry struct {
 Our additional fields have been added. Next, we must create our additional validation errors:
 
 ```go
-const (
+var (
 	// ErrEmptyUserID is returned when the User ID for an Entry is empty
-	ErrEmptyUserID = errors.Error("invalid user ID, cannot be empty")
+	ErrEmptyUserID = errors.New("invalid user ID, cannot be empty")
 	// ErrFavoriteGreeting is returned when the Greeting for an Entry is empty
-	ErrFavoriteGreeting = errors.Error("invalid greeting, cannot be empty")
+	ErrFavoriteGreeting = errors.New("invalid greeting, cannot be empty")
 	// ErrEmptyFavoriteTimeOfDay is returned when the Favorite time of day for an Entry is empty
-	ErrEmptyFavoriteTimeOfDay = errors.Error("invalid favorite time of day, cannot be empty")
+	ErrEmptyFavoriteTimeOfDay = errors.New("invalid favorite time of day, cannot be empty")
 )
 ```
 
 Finally, we need to update our `Validate` method to include our new required fields:
 
 ```go
-
 // Validate will ensure an Entry is valid
 func (e *Entry) Validate() (err error) {
-	// An error list allows us to collect all the errors and return them as a group
-	var errs errors.ErrorList
 	// Check to see if User ID is set
 	if len(e.UserID) == 0 {
 		// User ID is empty, append ErrEmptyUserID
-		errs.Push(ErrEmptyUserID)
+		return ErrEmptyUserID
 	}
 
 	if len(e.Greeting) == 0 {
 		// Greeting is empty, append ErrEmptyGreeting
-		errs.Push(ErrEmptyGreeting)
+		return ErrEmptyGreeting
 	}
 
 	if len(e.FavoriteTimeOfDay) == 0 {
 		// Favorite time of day is empty, append ErrEmptyFavoriteTimeOfDay
-		errs.Push(ErrEmptyFavoriteTimeOfDay)
+		return ErrEmptyFavoriteTimeOfDay
 	}
 
-	// Note: If error list is empty, a nil value is returned
-	return errs.Err()
+	return
 }
 ```
